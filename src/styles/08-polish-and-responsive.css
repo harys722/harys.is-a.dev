@@ -122,5 +122,9 @@ html.desktop-loading #boot[hidden]{display:none!important}
 #mytime::after{content:'';flex:none;width:1px;height:20px;margin-left:8px;background:var(--line)}
 #mytime-t{padding:3px 7px;border:1px solid transparent;border-radius:2px;background:none;color:var(--honey);font:inherit;font-weight:600;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s,color .15s}
 #mytime-t:hover{background:var(--umber);border-color:var(--line);color:var(--straw)}
+@media (min-width: 1101px) {
+  #mytime { column-gap: 2px; }
+  #mytime-t { padding-inline: 3px; }
+}
 @media(max-width:1100px){.mt-a,.mt-b{display:none}#mytime::before{content:'My time';margin-right:2px}}
 @media(max-width:820px),(max-height:520px){#mytime{display:none}}

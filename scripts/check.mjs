@@ -278,6 +278,14 @@ assert(paths.includes('/events/eid-ul-adha.html'));assert(!paths.some(path=>path
 assert(!existsSync('dist/events/hajj.html'));assert(!existsSync('dist/event/hajj.html'));
 assert(!existsSync('dist/images/index.html'));assert(!existsSync('dist/tools/index.html'));
 assert.equal(readFileSync('dist/index.html','utf8').match(/<title>(.*?)<\/title>/)[1],'Harys');
+const rootHtml=readFileSync('dist/index.html','utf8');
+const componentPayload=rootHtml.match(/<script id="discord:component-embed" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
+assert(componentPayload,'Expose a server-rendered Discord Component Embed');
+assert(Buffer.byteLength(componentPayload,'utf8')<=3000,'Keep the Discord component payload within its size limit');
+const componentEmbed=JSON.parse(componentPayload);
+assert.equal(componentEmbed.component.type,17,'Use a top-level Discord Container component');
+assert(componentEmbed.component.components.some(component=>component.type===1),'Include Discord link buttons');
+assert(rootHtml.includes('og:image')&&rootHtml.includes('twitter:image'),'Keep universal social-preview fallbacks');
 for(const slug of ['ansi-text-colorizer','color-picker','discord-embed-builder','gemini-api-tester','password-generator','timestamp-generator']){
   const page=readFileSync('dist/tools/'+slug+'.html','utf8');
   assert(page.includes('Tools by Harys'));assert(!/©|All rights reserved|2025/.test(page.match(/<footer[\s\S]*?<\/footer>/)[0]));

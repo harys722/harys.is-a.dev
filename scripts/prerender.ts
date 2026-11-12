@@ -38,11 +38,14 @@ export function prerender(){
   function document(id:string,body:string,noindex=false){
     const title=id==='404'?'Page not found - Harys':id?APPS[id]?.t+' - Harys':'Harys';
     const description=id==='404'?'This page could not be found on Harys’ desktop.':id==='projects'?'Explore websites, open-source projects and free developer tools built by Harys.':id?`${APPS[id]?.t} on Harys’ desktop portfolio. Projects, free tools and open-source work.`:'Harys is a beginner web developer building websites, free tools and open-source projects. Explore the desktop portfolio.';
+    const socialTitle=id==='404'?'Page not found — Harys':id?title:'Harys — Web Developer & Creator';
     const url=origin+(id&&id!=='404'?'/'+id:'/');
     return shell.replace(/<title>[\s\S]*?<\/title>/,`<title>${escape(title)}</title>`)
       .replace(/(<meta name="description" content=")[^"]*/,`$1${escape(description)}`)
-      .replace(/(<meta property="og:title" content=")[^"]*/,`$1${escape(title)}`)
+      .replace(/(<meta property="og:title" content=")[^"]*/,`$1${escape(socialTitle)}`)
       .replace(/(<meta property="og:description" content=")[^"]*/,`$1${escape(description)}`)
+      .replace(/(<meta name="twitter:title" content=")[^"]*/,`$1${escape(socialTitle)}`)
+      .replace(/(<meta name="twitter:description" content=")[^"]*/,`$1${escape(description)}`)
       .replace(/(<meta property="og:url" content=")[^"]*/,`$1${url}`)
       .replace('</head>',`<link rel="canonical" href="${url}"><meta property="og:type" content="website">${noindex?'<meta name="robots" content="noindex,follow">':''}<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'Person',name:'Harys',url:origin,sameAs:LINKS.map(l=>l[2])}).replace(/</g,'\\u003c')}</script></head>`)
       .replace(/<noscript>[\s\S]*?<\/noscript>/,'')
