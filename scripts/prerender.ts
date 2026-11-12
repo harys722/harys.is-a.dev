@@ -13,12 +13,53 @@ const escape=(s:unknown)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 const link=(text:string,url:string)=>`<a href="${escape(url.startsWith('#')?'/'+url.slice(1):url)}">${escape(text)}</a>`;
 const article=(card:any)=>`<article><h2>${escape(card.n)}</h2><p>${escape(card.tag||'')}</p>${card.image?`<img src="${escape(card.image)}" alt="${escape(card.imageAlt)}" width="1120" height="700" loading="lazy" style="max-width:100%;height:auto">`:''}${card.d.map((p:string)=>`<p>${escape(p)}</p>`).join('')}${card.role?`<p>${escape(card.role)}</p>`:''}${(card.chips||[]).length?`<p>${card.chips.map(escape).join(' · ')}</p>`:''}<p>${(card.l||[[card.cta,card.url]]).map(([text,url]:string[])=>link(text,url)).join(' · ')}</p></article>`;
 const raw=(page:string)=>readFileSync(`src/pages/html/${page}.html`,'utf8').replace(/<button\b[^>]*data-open="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g,'<a href="/$1">$2</a>');
-const tools=TOOLS.map(([slug,title])=>`<article><h2>${link(String(title),'/tool/'+slug)}</h2><p>${escape(title)} — a free browser tool by Harys.</p></article>`).join('');
+const tools=TOOLS.map(([slug,title])=>`<article><h2>${link(String(title),'/tool/'+slug)}</h2><p>${escape(title)} - a free browser tool by Harys.</p></article>`).join('');
 const events=EVENTS.map(([id,title,description])=>`<article><h2>${link(title,'/'+id)}</h2><p>${escape(description)}</p></article>`).join('');
 const games='<h1>Games</h1><p>Three small games for a break. Play with keyboard or touch.</p>'+[['snake','Snake'],['dino','Dino Run'],['traffic','Traffic Run']].map(([id,title])=>`<p>${link(title,'/game/'+id)}</p>`).join('');
 
+type ShareCard = {
+  title: string;
+  description: string;
+  links: [string, string][];
+};
+
+const shareCards: Record<string, ShareCard> = {
+  projects: {
+    title: 'Projects by Harys',
+    description: "A few things I've built, including Free Domains, Profilie, and GitHub DevInsights.",
+    links: [['View projects', '/projects'], ['GitHub', 'https://github.com/harys722/'], ['About', '/about']],
+  },
+  featured: {
+    title: 'Featured projects',
+    description: "Darzi Pro, Muhasaba, and Paper Days are my brother's projects. I contributed to Darzi Pro and Paper Days.",
+    links: [['Explore featured projects', '/featured'], ['My projects', '/projects']],
+  },
+  tools: {
+    title: 'Free browser tools',
+    description: 'Build a Discord embed, generate a timestamp, or try one of my other free browser tools.',
+    links: [['Browse tools', '/tools'], ['Embed Builder', '/tool/discord-embed-builder'], ['Timestamp Generator', '/tool/timestamp-generator']],
+  },
+};
+
+const discordTag = /<script id="discord:component-embed" type="application\/json">([\s\S]*?)<\/script>/;
+
 export function prerender(){
   const shell=readFileSync('dist/index.html','utf8');
+  const rootEmbed = shell.match(discordTag);
+  if (!rootEmbed) throw new Error('Missing root Discord card in index.html');
+  const embeds = new Map<string, string>();
+  for (const [name, card] of Object.entries(shareCards)) {
+    const payload = JSON.parse(rootEmbed[1]);
+    const components = payload.component.components;
+    const section = components.find(part => part.type === 9);
+    section.components = [{type: 10, content: '# ' + card.title + '\n' + card.description}];
+    const actions = components.find(part => part.type === 1);
+    actions.components = card.links.map(([label, href]) => ({
+      type: 2, style: 5, label, url: new URL(href, origin).href,
+    }));
+    const json = JSON.stringify(payload).replace(/</g, '\\u003c');
+    embeds.set(name, `<script id="discord:component-embed" type="application/json">${json}</script>`);
+  }
   const content:Record<string,string>={
     '':raw('about')+'<h2>Projects</h2>'+PROJECTS.map(article).join('')+'<h2>Free tools</h2>'+tools,
     about:raw('about'),contact:raw('contact'),servers:raw('servers'),tools:raw('tools')+tools,
@@ -37,10 +78,12 @@ export function prerender(){
   const nav='<nav aria-label="Portfolio">'+['about','projects','works','tools','events','games','contact','links'].map(id=>link(APPS[id].t,'/'+id)).join(' ')+'</nav>';
   function document(id:string,body:string,noindex=false){
     const title=id==='404'?'Page not found - Harys':id?APPS[id]?.t+' - Harys':'Harys';
-    const description=id==='404'?'This page could not be found on Harys’ desktop.':id==='projects'?'Explore websites, open-source projects and free developer tools built by Harys.':id?`${APPS[id]?.t} on Harys’ desktop portfolio. Projects, free tools and open-source work.`:'Harys is a beginner web developer building websites, free tools and open-source projects. Explore the desktop portfolio.';
-    const socialTitle=id==='404'?'Page not found — Harys':id?title:'Harys — Web Developer & Creator';
+    const card = shareCards[id];
+    const description=id==='404'?'This page could not be found on Harys’ desktop.':card?card.description:id?`${APPS[id]?.t} on Harys’ desktop portfolio. Projects, free tools and open-source work.`:"Hi, I'm Harys, a developer who loves coding and web development. I'm still studying, so I'm always learning something new.";
+    const socialTitle = card?.title ?? (id ? title : 'Harys - Developer');
     const url=origin+(id&&id!=='404'?'/'+id:'/');
-    return shell.replace(/<title>[\s\S]*?<\/title>/,`<title>${escape(title)}</title>`)
+    const embed = embeds.get(id.startsWith('tool/') ? 'tools' : id) ?? rootEmbed[0];
+    return shell.replace(discordTag, () => embed).replace(/<title>[\s\S]*?<\/title>/,`<title>${escape(title)}</title>`)
       .replace(/(<meta name="description" content=")[^"]*/,`$1${escape(description)}`)
       .replace(/(<meta property="og:title" content=")[^"]*/,`$1${escape(socialTitle)}`)
       .replace(/(<meta property="og:description" content=")[^"]*/,`$1${escape(description)}`)
@@ -53,7 +96,23 @@ export function prerender(){
   }
   for(const [id,body] of Object.entries(content)){
     const file=id?'dist/'+id+'.html':'dist/index.html';mkdirSync(dirname(file),{recursive:true});
-    writeFileSync(file,document(id,body,['settings','welcome','time'].includes(id)));
+    const page = document(id, body, ['settings','welcome','time'].includes(id));
+    writeFileSync(file, page);
+
+    // Tool and event HTML can also be shared directly, outside the desktop.
+    const standalone = APPS[id]?.src;
+    if (standalone) {
+      const path = 'dist' + standalone;
+      const source = readFileSync(path, 'utf8');
+      if (discordTag.test(source)) continue;
+      const head = page.slice(0, page.indexOf('</head>'));
+      const tags = head.match(/<meta (?:property="og:|name="twitter:)[^>]+>/g) ?? [];
+      const shareUrl = origin + standalone.replace(/\.html$/, '');
+      const socialHead = tags.map(tag => tag.includes('property="og:url"')
+        ? `<meta property="og:url" content="${escape(shareUrl)}">` : tag);
+      socialHead.push(head.match(discordTag)![0]);
+      writeFileSync(path, source.replace('</head>', () => socialHead.join('\n') + '\n</head>'));
+    }
   }
   writeFileSync('dist/404.html',document('404','<h1>404 · Page not found</h1><p>This address does not lead to a page on my desktop.</p><p><a href="/">Back to desktop</a></p>',true));
   const urls=Object.keys(content).filter(id=>!['settings','welcome','time'].includes(id));
