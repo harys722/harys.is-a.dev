@@ -309,7 +309,19 @@ assert(readFileSync('dist/sitemap.xml','utf8').includes('/game/traffic'));
 assert(readFileSync('dist/sitemap.xml','utf8').includes('/calendar'));
 assert(readFileSync('dist/calendar.html','utf8').includes('Gregorian and Hijri Calendar'));
 assert(readFileSync('dist/404.html','utf8').includes('noindex,follow'));
-assert(!JSON.parse(readFileSync('vercel.json','utf8')).rewrites?.some(rule=>rule.source==='/(.*)'));
+// Vercel checks the filesystem before rewrites. Only Discord's preview fetch
+// should receive the homepage when a path is missing.
+const routing = JSON.parse(readFileSync('vercel.json', 'utf8'));
+const fallbacks = routing.rewrites.filter(rule => rule.source === '/(.*)');
+assert.equal(fallbacks.length, 1);
+const [fallback] = fallbacks;
+assert.equal(fallback.destination, '/');
+assert.equal(fallback.has.length, 1);
+const [condition] = fallback.has;
+assert.equal(condition.type, 'header');
+assert.equal(condition.key.toLowerCase(), 'user-agent');
+assert(new RegExp(condition.value).test('Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)'));
+assert(!new RegExp(condition.value).test('Mozilla/5.0 (compatible; Googlebot/2.1)'));
 
 const listeners={},store=new Map();let deleted=[],network=false;
 const cache={addAll:async list=>{for(const path of list)store.set(path,new Response(readFileSync('dist'+path)))},match:async path=>{

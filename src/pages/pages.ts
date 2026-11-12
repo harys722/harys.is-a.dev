@@ -3,7 +3,7 @@ import {LINKS} from '../data/links';
 import {EVENTS} from '../data/events';
 import {PROJECTS} from '../data/projects';
 import {WORKS} from '../data/works';
-import {FEATURED} from '../data/featured';
+import {FEATURED, FEATURED_DESCRIPTION} from '../data/featured';
 import {close} from '../core/windows';
 import {fmt} from '../core/calendar';
 
@@ -12,7 +12,7 @@ export const PAGES={
   events:{t:'Events',i:'i-cal',d:'Seasonal pages and countdowns.',x:EVENTS.map(([k,n,x])=>`<div class="item"><h2>${n}</h2><p>${x}</p><p style="margin-top:8px"><button class="btn" data-open="${k}">Open</button></p></div>`).join(''),l:[]}
 };
 export function welcomeUI(){const d=document.createElement('div');d.className='pad wel';
-  d.innerHTML=`<img src="/images/harys722.png" alt="Harys"><h1>Hi, I'm Harys</h1><p class="wr">Developer</p><p>I love coding and web development. I build websites, free tools and open-source projects, and I'm always learning something new.</p><p class="wb"><button class="btn" data-open="projects">See my projects</button><button class="btn ghost" data-open="about">About me</button></p><p class="wh">I created this portfolio in a desktop style to show my work.</p>`;
+  d.innerHTML=`<img src="/images/harys722.png" alt="Harys"><h1>Hi, I'm Harys</h1><p class="wr">Software developer</p><p>I love coding and web development. I build websites, free tools and open-source projects, and I'm always learning something new.</p><p class="wb"><button class="btn" data-open="projects">See my projects</button><button class="btn ghost" data-open="about">About me</button></p><p class="wh">I created this portfolio in a desktop style to show my work.</p>`;
   d.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>close('welcome')));return d}
 const card=c=>`<article class="feat"><div class="fh"><span class="lg"><svg class="ic"><use href="#${c.ic}"/></svg></span><div><h2>${c.n}</h2><p class="ft">${c.tag}</p></div></div>${c.d.map(t=>`<p>${t}</p>`).join('')}${c.chips?`<ul class="chips">${c.chips.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div class="fl">${c.l.map(([t,u],i)=>u[0]==='#'?`<button class="btn sm${i?' ghost':''}" data-open="${u.slice(1)}">${t}</button>`:`<a class="btn sm${i?' ghost':''}" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div></article>`;
 const preview=project=>`<button class="portfolio-preview" data-preview="${project.id}" aria-label="Enlarge screenshot of ${project.n}"><img src="${project.image}" alt="${project.imageAlt}" width="1120" height="700" loading="lazy" decoding="async"><span class="preview-label">View screenshot <span aria-hidden="true">↗</span></span></button>`;
@@ -20,7 +20,7 @@ const projectCard=project=>`<article class="portfolio-card">${preview(project)}<
 PAGES.projects={t:'Projects',i:'folder',d:'Websites, tools and open-source projects I build and maintain.',x:'<section class="portfolio-section" aria-label="My projects"><div class="portfolio-grid">'+PROJECTS.map(projectCard).join('')+'</div></section>',l:[['All my repositories on GitHub','https://github.com/harys722?tab=repositories']]};
 PAGES.works={t:'Works',i:'brief',d:'Tools, templates and communities I work on.',x:WORKS.map(card).join(''),l:[]};
 PAGES.games={t:'Games',i:'gamepad',d:'Three small games for a break.',x:[['game/snake','Snake','Eat, grow, do not hit yourself. Arrow keys or WASD.'],['game/dino','Dino Run','Jump the cacti. Space, Up arrow or a click.'],['game/traffic','Traffic Run','Dodge traffic across three lanes. Left / Right, A / D or touch controls.']].map(([k,n,x])=>`<div class="item"><h2>${n}</h2><p>${x}</p><p style="margin-top:8px"><button class="btn" data-open="${k}">Play</button></p></div>`).join(''),l:[]};
-PAGES.featured={t:'Featured Projects',i:'star',d:"A closer look at my brother's projects, including two I contributed to.",
+PAGES.featured={t:'Featured Projects',i:'star',d:FEATURED_DESCRIPTION,
  x:'<section class="portfolio-section" aria-label="Featured projects"><div class="featured-list">'+FEATURED.map(project=>`<article class="portfolio-card featured-card"><div class="featured-overview">${preview(project)}<div class="portfolio-copy"><p class="portfolio-kind">${project.kind}</p><h2>${project.n}</h2><p class="portfolio-tag">${project.tag}</p><p class="portfolio-summary">${project.summary}</p><p class="portfolio-credit">${project.role}</p><a class="btn sm" href="${project.url}" target="_blank" rel="noopener">${project.cta}<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a></div></div><div class="featured-extra"><div class="facts">${project.facts.map(([value,label])=>`<div class="fx"><b>${value}</b><span>${label}</span></div>`).join('')}</div><details class="portfolio-details"><summary>More about ${project.n}</summary><div>${project.d.map(paragraph=>`<p>${paragraph}</p>`).join('')}<ul class="chips">${project.chips.map(chip=>`<li>${chip}</li>`).join('')}</ul></div></details></div></article>`).join('')+'</div></section>',l:[]};
 export function showProjectPreview(project,host){
  const dialog=document.createElement('dialog');dialog.className='portfolio-viewer';dialog.setAttribute('aria-label',project.n+' screenshot');

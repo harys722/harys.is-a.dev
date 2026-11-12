@@ -1,5 +1,7 @@
 
 
+export const FEATURED_DESCRIPTION = "A few projects I wanted to share, including Darzi Pro, Muhasaba, and Paper Days.";
+
 export const FEATURED=[
  {n:"Darzi Pro",ic:"f-scissors",tag:"A modern operating system for tailoring houses",url:"https://darzi-pro.com/",role:"My brother's project. I contributed to it.",cta:"Visit Darzi Pro",
   d:["Darzi Pro replaces the notebooks and paper slips of a tailoring shop with one calm system, built for darzis, boutiques and ateliers across South Asia, from Karachi to Lahore to Islamabad. It keeps every customer's measurements, tracks each order from cutting to delivery, records advances and balances, and sends WhatsApp reminders in Urdu or English on the shop's behalf.","It also assigns work to karigars, tags each bundle of fabric to its order, brings repeat customers back around Eid and wedding season, and prints or sends professional invoices. It works on slow connections and on the cheapest Android phones."],

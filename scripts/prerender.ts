@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {APPS, TOOLS} from '../src/data/apps';
 import {PROJECTS} from '../src/data/projects';
 import {WORKS} from '../src/data/works';
-import {FEATURED} from '../src/data/featured';
+import {FEATURED, FEATURED_DESCRIPTION} from '../src/data/featured';
 import {EVENTS} from '../src/data/events';
 import {LINKS} from '../src/data/links';
 
@@ -24,6 +24,16 @@ type ShareCard = {
 };
 
 const shareCards: Record<string, ShareCard> = {
+  contact: {
+    title: 'Contact',
+    description: 'Collaboration, questions or just saying hello.\n\nEmail is the best way to reach me.\n\n`contact@harys.is-a.dev`',
+    links: [
+      ['Discord', 'https://discord.com/users/1203357768610746385'],
+      ['Email', '/contact'],
+      ['GitHub', 'https://github.com/harys722/'],
+      ['Links', '/links'],
+    ],
+  },
   projects: {
     title: 'Projects by Harys',
     description: "A few things I've built, including Free Domains, Profilie, and GitHub DevInsights.",
@@ -31,7 +41,7 @@ const shareCards: Record<string, ShareCard> = {
   },
   featured: {
     title: 'Featured projects',
-    description: "Darzi Pro, Muhasaba, and Paper Days are my brother's projects. I contributed to Darzi Pro and Paper Days.",
+    description: FEATURED_DESCRIPTION,
     links: [['Explore featured projects', '/featured'], ['My projects', '/projects']],
   },
   tools: {
@@ -79,8 +89,8 @@ export function prerender(){
   function document(id:string,body:string,noindex=false){
     const title=id==='404'?'Page not found - Harys':id?APPS[id]?.t+' - Harys':'Harys';
     const card = shareCards[id];
-    const description=id==='404'?'This page could not be found on Harys’ desktop.':card?card.description:id?`${APPS[id]?.t} on Harys’ desktop portfolio. Projects, free tools and open-source work.`:"Hi, I'm Harys, a developer who loves coding and web development. I'm still studying, so I'm always learning something new.";
-    const socialTitle = card?.title ?? (id ? title : 'Harys - Developer');
+    const description=id==='404'?'This page could not be found on Harys’ desktop.':card?card.description.replace(/`/g,'').replace(/\s+/g,' '):id?`${APPS[id]?.t} on Harys’ desktop portfolio. Projects, free tools and open-source work.`:"Hi, I'm Harys, a software developer who loves coding and web development. I'm still studying, so I'm always learning something new.";
+    const socialTitle = card?.title ?? (id ? title : 'Harys - Software developer');
     const url=origin+(id&&id!=='404'?'/'+id:'/');
     const embed = embeds.get(id.startsWith('tool/') ? 'tools' : id) ?? rootEmbed[0];
     return shell.replace(discordTag, () => embed).replace(/<title>[\s\S]*?<\/title>/,`<title>${escape(title)}</title>`)

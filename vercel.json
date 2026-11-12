@@ -18,6 +18,15 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "has": [
+        { "type": "header", "key": "user-agent", "value": ".*\\bDiscordbot/[0-9.]+\\b.*" }
+      ],
+      "destination": "/"
+    }
+  ],
   "redirects": [
     { "source": "/vercel.json", "destination": "/404.html", "permanent": false },
     { "source": "/README.md", "destination": "/404.html", "permanent": false },
