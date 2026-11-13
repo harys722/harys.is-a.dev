@@ -18,7 +18,7 @@ export const PROJECTS=[
     'Practical walkthroughs for GitHub Pages, domain verification, Bluesky handles and Discord notifications.',
     'Explore your GitHub account statistics and insights with visualizations. GitHub sign-in is required to view the dashboard.'
   ][index],
-  image:'/images/projects/'+['free-domains','profilie','open-api','url-shortener','github-guides','github-devinsights'][index]+'.webp',
+  image:'/images/projects/'+['free-domains-cb42d121','profilie','open-api','url-shortener','github-guides','github-devinsights'][index]+'.webp',
   imageAlt:project.n==='GitHub DevInsights'?'GitHub DevInsights dashboard showing a GitHub profile, account statistics and analytics sections':project.n+' website homepage',
   chips:project.chips.filter(chip=>!/^\d+ (stars|forks)$/.test(chip))
 }));

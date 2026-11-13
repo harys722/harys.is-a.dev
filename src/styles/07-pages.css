@@ -31,6 +31,8 @@
 .portfolio-copy .btn{font-size:12px;min-height:34px;display:inline-flex;align-items:center;gap:5px;padding:6px 10px}
 .portfolio-grid .portfolio-card{display:flex;flex-direction:column}
 .portfolio-grid .portfolio-preview img{aspect-ratio:2/1}
+.portfolio-preview[data-preview="free-domains"] img{object-fit:contain;background:#f7faff}
+.featured-overview .portfolio-preview img{aspect-ratio:auto 16/9;object-fit:contain}
 .portfolio-preview[data-preview="github-devinsights"] img{object-fit:contain;background:#0c1117}
 .portfolio-grid .portfolio-copy{flex:1}
 .portfolio-page .portfolio-credit{padding-left:10px;border-left:2px solid var(--brass);margin:0 0 16px;color:var(--mute);font-size:12px}
